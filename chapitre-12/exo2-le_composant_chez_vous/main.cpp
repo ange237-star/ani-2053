@@ -1,47 +1,89 @@
 #include <iostream>
+#include <sstream>
 #include <string>
+
 using namespace std;
+
 int main() {
-    int I,E=0,t=0,s=0,ok=1,sv=0,err=0;
-    string doc,cmd;
-    cin>>cmd>>I>>cmd>>doc;
-    bool changed=false;
-    while(cin>>cmd) {
-        if(cmd=="TOUCH")changed=true; else if(cmd=="TICK") {
-            int d;
-            cin>>d;
-            if(d>0) {
-                E+=d;
-                t+=d;
+    string ligne;
+    getline(cin, ligne);
+
+    istringstream premiereLigne(ligne);
+    string mot;
+    long long intervalle;
+    string document;
+
+    premiereLigne >> mot >> intervalle >> mot >> document;
+
+    long long temps = 0;
+    long long ecoule = 0;
+    int sauvegardes = 0;
+    int echecs = 0;
+
+    bool change = false;
+    bool disqueOK = true;
+
+    while (getline(cin, ligne)) {
+        if (ligne.empty()) {
+            continue;
+        }
+
+        istringstream commande(ligne);
+        string action;
+        commande >> action;
+
+        if (action == "TOUCH") {
+            change = true;
+        }
+        else if (action == "TICK") {
+            long long duree;
+            commande >> duree;
+
+            if (duree > 0) {
+                temps += duree;
+                ecoule += duree;
             }
-            if(changed&&E>=I) {
-                if(ok) {
-                    cout<<t<<" SECOURS\n";
-                    sv++;
-                    changed=false;
-                    E=0;
+
+            if (change && ecoule >= intervalle) {
+                if (disqueOK) {
+                    cout << temps << " SECOURS\n";
+                    sauvegardes++;
+                    change = false;
+                    ecoule = 0;
                 } else {
-                    cout<<t<<" ECHEC\n";
-                    err++;
+                    cout << temps << " ECHEC\n";
+                    echecs++;
                 }
             }
-        } else if(cmd=="CTRL_S") {
-            if(ok) {
-                cout<<t<<" MANUELLE\n";
-                sv++;
-                changed=false;
-                E=0;
+        }
+        else if (action == "CTRL_S") {
+            if (disqueOK) {
+                cout << temps << " MANUELLE\n";
+                change = false;
+                ecoule = 0;
             } else {
-                cout<<t<<" MANUELLE_ECHEC\n";
-                err++;
+                cout << temps << " MANUELLE_ECHEC\n";
+                echecs++;
             }
-        } else if(cmd=="DISQUE") {
-            string x;
-            cin>>x;
-            ok=(x=="OK");
+        }
+        else if (action == "DISQUE") {
+            string etat;
+            commande >> etat;
+            disqueOK = (etat == "OK");
         }
     }
-    cout<<"SAUVEGARDES "<<sv<<"\nECHECS "<<err<<"\nEN_ATTENTE "<<(changed?"OUI":"NON")<<"\nSECOURS_NOM ";
-    if(doc=="-")cout<<"planche-sans-nom.nkref.auto\n"; else cout<<doc<<".auto\n";
+
+    string nomSecours;
+    if (document == "-") {
+        nomSecours = "planche-sans-nom.nkref.auto";
+    } else {
+        nomSecours = document + ".auto";
+    }
+
+    cout << "SAUVEGARDES " << sauvegardes << '\n';
+    cout << "ECHECS " << echecs << '\n';
+    cout << "EN_ATTENTE " << (change ? "OUI" : "NON") << '\n';
+    cout << "SECOURS_NOM " << nomSecours << '\n';
+
     return 0;
 }
