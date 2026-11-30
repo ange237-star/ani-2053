@@ -1,0 +1,1 @@
+À remplir avec les lignes réelles main.cpp:LIGNE genre ETOILE ou SANS_ETOILE.
