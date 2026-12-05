@@ -7,35 +7,40 @@ int main() {
     int n;
     cin >> n;
 
-    int descendre = 0;
-    int contourner = 0;
-    int chercher = 0;
-    int honnetes = 0;
+    int nombreDescendre = 0;
+    int nombreContourner = 0;
+    int nombreChercher = 0;
+    int nombreHonnetes = 0;
 
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
         string nom;
-        string motDroit, droit;
-        string motTemoin, temoin;
-        string motGenre, genre;
-        string motCorrection, motLivraison;
-        string motFichiers, motCommentaire;
-        string commentaire, reversible, retrait;
+        string mot;
+        string droit;
+        string temoin;
+        string genre;
+        string commentaire;
+        string reversible;
+        string retrait;
 
-        int joursCorrection, joursLivraison, fichiers;
+        int joursCorrection;
+        int joursLivraison;
+        int fichiers;
 
-        cin >> nom
-            >> motDroit >> droit
-            >> motTemoin >> temoin
-            >> motGenre >> genre
-            >> motCorrection >> joursCorrection
-            >> motLivraison >> joursLivraison
-            >> motFichiers >> fichiers
-            >> motCommentaire >> commentaire
-            >> reversible
-            >> motCommentaire >> retrait;
+        // Lecture des informations
+        cin >> nom;
+
+        cin >> mot >> droit;
+        cin >> mot >> temoin;
+        cin >> mot >> genre;
+        cin >> mot >> joursCorrection;
+        cin >> mot >> joursLivraison;
+        cin >> mot >> fichiers;
+        cin >> mot >> commentaire;
+        cin >> mot >> reversible;
+        cin >> mot >> retrait;
 
         string decision;
-        string qualite = "";
+        string qualite;
 
         // 1. Déterminer la décision
         if (droit == "NON") {
@@ -51,10 +56,17 @@ int main() {
             decision = "DESCENDRE";
         }
 
-        // 2. Évaluer le contournement
-        if (decision == "CONTOURNER" ||
-            decision == "CONTOURNER_ET_TICKET") {
+        // 2. Mettre à jour les compteurs
+        if (decision == "DESCENDRE") {
+            nombreDescendre++;
+        }
+        else if (decision == "CHERCHER") {
+            nombreChercher++;
+        }
+        else {
+            nombreContourner++;
 
+            // 3. Évaluer la qualité du contournement
             if (commentaire == "NON") {
                 qualite = "SILENCIEUX";
             }
@@ -66,22 +78,14 @@ int main() {
             }
             else {
                 qualite = "HONNETE";
-                honnetes++;
+                nombreHonnetes++;
             }
-
-            contourner++;
-        }
-        else if (decision == "DESCENDRE") {
-            descendre++;
-        }
-        else {
-            chercher++;
         }
 
-        // 3. Afficher le résultat
+        // 4. Afficher le résultat du défaut
         cout << nom << " " << decision;
 
-        if (qualite != "") {
+        if (!qualite.empty()) {
             cout << " " << qualite;
         }
 
@@ -89,14 +93,14 @@ int main() {
             cout << " ANNONCER";
         }
 
-        cout << "\n";
+        cout << '\n';
     }
 
-    // 4. Afficher les statistiques
-    cout << "DESCENDRE " << descendre << "\n";
-    cout << "CONTOURNER " << contourner << "\n";
-    cout << "CHERCHER " << chercher << "\n";
-    cout << "HONNETES " << honnetes << "\n";
+    // 5. Afficher les statistiques finales
+    cout << "DESCENDRE " << nombreDescendre << '\n';
+    cout << "CONTOURNER " << nombreContourner << '\n';
+    cout << "CHERCHER " << nombreChercher << '\n';
+    cout << "HONNETES " << nombreHonnetes << '\n';
 
     return 0;
 }
