@@ -1,137 +1,154 @@
 #include <iostream>
+#include <sstream>
 #include <string>
+#include <vector>
+#include <algorithm>
 
 using namespace std;
 
-// Calcule la position d'un point avec la caméra
-void projeter(long long x, long long y,
-              long long cx, long long cy,
-              long long zoom,
-              long long largeur, long long hauteur,
-              long long &px, long long &py) {
-
-    px = (x - cx) * zoom + largeur / 2;
-    py = (y - cy) * zoom + hauteur / 2;
-}
+struct Ligne {
+    string auteur;
+    string texte;
+    vector<int> dependances;
+    bool gardee = true;
+};
 
 int main() {
-    string motFenetre;
-    long long largeur, hauteur;
+    string premiereLigne;
+    getline(cin, premiereLigne);
 
-    cin >> motFenetre >> largeur >> hauteur;
+    stringstream lectureDefaut(premiereLigne);
 
-    string motVue, motZoom;
-    long long cx, cy, zoom;
+    string motDefaut;
+    int r;
 
-    cin >> motVue >> cx >> cy >> motZoom >> zoom;
+    lectureDefaut >> motDefaut >> r;
+
+    vector<int> defaut(r);
+
+    for (int i = 0; i < r; i++) {
+        lectureDefaut >> defaut[i];
+    }
 
     int n;
     cin >> n;
+    cin.ignore();
 
-    int repares = 0;
-    int casses = 0;
-    int intacts = 0;
+    vector<Ligne> lignes(n + 1);
 
-    for (int i = 0; i < n; i++) {
-        string nom, genre;
-        long long x, y;
+    for (int i = 1; i <= n; i++) {
+        string contenu;
+        getline(cin, contenu);
 
-        cin >> nom >> genre >> x >> y;
+        stringstream lecture(contenu);
 
-        long long avantX, avantY;
-        long long apresX, apresY;
-        long long vouluX, vouluY;
+        int numero;
+        int d;
 
-        long long projX, projY;
+        lecture >> numero >> lignes[i].auteur >> d;
 
-        // Cas 1 : position dans le monde
-        if (genre == "MONDE") {
-
-            // Avant : le moteur ignore la caméra
-            avantX = x;
-            avantY = y;
-
-            // Après : le moteur applique la caméra
-            projeter(x, y, cx, cy, zoom,
-                     largeur, hauteur, projX, projY);
-
-            apresX = projX;
-            apresY = projY;
-
-            // Position souhaitée
-            vouluX = projX;
-            vouluY = projY;
+        for (int j = 0; j < d; j++) {
+            int dependance;
+            lecture >> dependance;
+            lignes[i].dependances.push_back(dependance);
         }
 
-        // Cas 2 : position déjà calculée par l'appelant
-        else if (genre == "MAIN") {
+        getline(lecture, lignes[i].texte);
 
-            // L'appelant a déjà appliqué la projection
-            projeter(x, y, cx, cy, zoom,
-                     largeur, hauteur, projX, projY);
-
-            // Avant : le moteur utilise directement le pixel reçu
-            avantX = projX;
-            avantY = projY;
-
-            // Après : le moteur applique une deuxième projection
-            projeter(projX, projY, cx, cy, zoom,
-                     largeur, hauteur, apresX, apresY);
-
-            // Position souhaitée : une seule projection
-            vouluX = projX;
-            vouluY = projY;
+        if (!lignes[i].texte.empty() &&
+            lignes[i].texte[0] == ' ') {
+            lignes[i].texte.erase(0, 1);
         }
-
-        // Cas 3 : position fixe sur l'écran
-        else {
-
-            // Avant : le moteur conserve la position
-            avantX = x;
-            avantY = y;
-
-            // Après : le moteur applique aussi la caméra
-            projeter(x, y, cx, cy, zoom,
-                     largeur, hauteur, apresX, apresY);
-
-            // Position souhaitée : position fixe
-            vouluX = x;
-            vouluY = y;
-        }
-
-        // Vérification des positions
-        bool correctAvant =
-            (avantX == vouluX && avantY == vouluY);
-
-        bool correctApres =
-            (apresX == vouluX && apresY == vouluY);
-
-        string statut;
-
-        if (correctAvant && correctApres) {
-            statut = "INTACT";
-            intacts++;
-        }
-        else if (!correctAvant && correctApres) {
-            statut = "REPARE";
-            repares++;
-        }
-        else {
-            statut = "CASSE";
-            casses++;
-        }
-
-        // Affichage du résultat de l'objet
-        cout << nom
-             << " AVANT " << avantX << " " << avantY
-             << " APRES " << apresX << " " << apresY
-             << " " << statut << "\n";
     }
 
-    // Résumé final
-    cout << "REPARES " << repares << "\n";
-    cout << "CASSES " << casses << "\n";
-    cout << "INTACTS " << intacts << "\n";
+    int essais = 0;
+    int refus = 0;
+
+    vector<int> decisives;
+
+    for (int k = n; k >= 1; k--) {
+        essais++;
+
+        lignes[k].gardee = false;
+
+        bool compilationPossible = true;
+
+        for (int i = 1; i <= n; i++) {
+            if (!lignes[i].gardee) {
+                continue;
+            }
+
+            for (int dep : lignes[i].dependances) {
+                if (!lignes[dep].gardee) {
+                    compilationPossible = false;
+                    break;
+                }
+            }
+
+            if (!compilationPossible) {
+                break;
+            }
+        }
+
+        if (!compilationPossible) {
+            lignes[k].gardee = true;
+            refus++;
+            continue;
+        }
+
+        bool defautPresent = true;
+
+        for (int numero : defaut) {
+            if (!lignes[numero].gardee) {
+                defautPresent = false;
+                break;
+            }
+        }
+
+        if (!defautPresent) {
+            lignes[k].gardee = true;
+            decisives.push_back(k);
+        }
+    }
+
+    sort(decisives.begin(), decisives.end());
+
+    int nombreGardees = 0;
+
+    for (int i = 1; i <= n; i++) {
+        if (lignes[i].gardee) {
+            cout << i << " " << lignes[i].texte << "\n";
+            nombreGardees++;
+        }
+    }
+
+    cout << "LIGNES " << nombreGardees << "\n";
+    cout << "ESSAIS " << essais << "\n";
+    cout << "REFUS " << refus << "\n";
+
+    cout << "DECISIVES";
+
+    for (int numero : decisives) {
+        cout << " " << numero;
+    }
+
+    cout << "\n";
+
+    int plusPetite = -1;
+
+    for (int numero : decisives) {
+        if (lignes[numero].auteur == "APP") {
+            plusPetite = numero;
+            break;
+        }
+    }
+
+    if (plusPetite != -1) {
+        cout << "VERDICT REGARDEZ_LIGNE "
+             << plusPetite << "\n";
+    } else {
+        cout << "VERDICT TEMOIN_A_ENVOYER\n";
+    }
 
     return 0;
 }
