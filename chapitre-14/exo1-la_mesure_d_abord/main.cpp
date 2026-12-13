@@ -23,7 +23,6 @@ int main() {
         std::size_t pos = chemin.rfind('/');
         dossiers.insert(pos == std::string::npos ? "." : chemin.substr(0, pos));
     }
-
     std::string rapport;
     if (regles == 0 && glue == 0) {
         rapport = "AUCUN";
