@@ -1,0 +1,8 @@
+commit : 9c3fad332
+La commande : git grep -n "boardDirty = true" -- Applications/NkRef
+Les sites : 19
+Avec Avant : main.cpp:627, 669, 706, 739, 1244, 1247, 1272, 1333, 1397, 1444, 1446, 1581, 1651, 1653. Avant va juste avant l'ajout (AddItem), la suppression (RemoveSelected), RaiseActive, MirrorSelected, Pack. Pour les cases Miroir (1444, 1446, 1651, 1653), il faut le prendre avant l'appel du widget, qui modifie déjà la valeur quand il rend true.
+Sans Avant : main.cpp:1431, 1435. UndoStroke et ClearStrokes touchent board.strokes, que l'instantané (items et active) ne copie pas.
+Avec un numero de geste : main.cpp:1173 (marqué au relâchement, trop tard : l'appel doit aller à l'appui, aux lignes 1101, 1113, 1129 et 1144, un numéro par glisser), 1442 et 1649 (curseur d'opacité modifié à chaque image affichée).
+Ce que l'instantane ne couvre pas : les traits de crayon (board.strokes, NkRefBoard.h:60), modifiés en NkRefBoard.h:339, 348, 360 et 364. Aussi les textures et les octets sources (textures, sources dans main.cpp), qui ne sont pas dans le modèle : annuler une suppression ne les restaurerait pas. Enfin moveSelectionByPixels (main.cpp:692, appelée en 1198 et 1330) déplace la sélection sans marquer la planche.
+Mon verdict : LISTES_DIFFERENTES, les 19 sites marquent la planche pour la sauvegarde, mais tous ne se couvrent pas par un instantané : les traits n'y sont pas, trois sites sont marqués trop tard ou à chaque image, et une modification (moveSelectionByPixels) ne marque pas la planche.
