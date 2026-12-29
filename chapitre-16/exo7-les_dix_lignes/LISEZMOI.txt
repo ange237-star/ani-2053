@@ -1,0 +1,11 @@
+Boîtes et fils : dessiner un enchaînement d'actions sur une page
+1. Double-cliquez sur l'icône de l'outil pour ouvrir la page de travail.
+2. Cliquez sur le bouton « Ajouter une boîte » en haut à gauche pour poser une première boîte.
+3. Glissez la boîte avec la souris pour la placer là où vous voulez sur la page.
+4. Double-cliquez sur le titre de la boîte pour le changer et écrire ce qu'elle doit faire.
+5. Cliquez sur le bouton « Ajouter une boîte » une seconde fois pour poser l'étape suivante.
+6. Glissez de la pastille de droite de la première boîte jusqu'à celle de gauche de la seconde pour les relier.
+7. Répétez ces gestes pour poser et relier toutes vos étapes dans l'ordre voulu.
+8. Cliquez sur le bouton « Essayer » en haut pour voir votre enchaînement se dérouler.
+9. Cliquez sur un fil puis appuyez sur la touche Suppr pour retirer un lien qui ne va pas.
+10. Appuyez sur F1 à tout moment pour ouvrir l'aide complète et retrouver le reste des réponses.

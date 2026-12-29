@@ -1,0 +1,8 @@
+Le lecteur : une personne du domaine artistique qui ne programme pas et qui n'a jamais vu l'outil
+Lignes comprises : 7/10
+Lignes relues : 2, 6, 9
+Mes recritures :
+- Ligne 2 : Cliquez sur le bouton « Ajouter une boîte » en haut à gauche pour poser une première boîte sur la page.
+- Ligne 6 : Glissez d'un point de la première boîte vers un point de la seconde pour les relier d'un fil.
+- Ligne 9 : Cliquez sur un fil pour le choisir, puis appuyez sur la touche Suppr du clavier pour l'effacer.
+Ce que je change dans l'outil : J'ajoute une étiquette visible « Ajouter » près du bouton d'ajout, je surligne les deux points à relier au survol avec une bulle qui explique le geste, et j'affiche un bouton « Effacer le lien choisi » pour ne pas dépendre de la touche Suppr.

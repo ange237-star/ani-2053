@@ -1,0 +1,35 @@
+commit : 9c3fad332
+La commande des inclusions : git grep -n NkGraphDocument.h
+Hors du dossier : 4
+Dont du code : 3
+Ceux qui l'emploient : 2
+
+Fichiers hors du dossier Kernel/Runtime/NKGraph (4 lignes trouvees dans 4 fichiers) :
+- Applications/NKEditMeshHarness/src/main.cpp (ligne 39, #include) : code, banc d'essai (son en-tete ligne 2 dit « harnais de NON-REGRESSION »). Il inclut NkGraphDocument.h et emploie le plan : il declare NkEvalPlan (ligne 2155) et appelle BuildPlan (lignes 2156, 2207, 2238, 2250, 2260, 2282, 2330, 2331, 2395). Il prend aussi AddGraph, SetRoot et NkNodeGraph pour construire les cas de groupes.
+- Applications/NkMatGraphCheck/src/main.cpp (ligne 206, #include) : code, banc d'essai (son en-tete ligne 2 dit « banc CONSOLE du graphe de materiaux »). Il inclut NkGraphDocument.h et emploie le plan : il declare NkEvalPlan (ligne 6367, 6416) et appelle BuildPlan (lignes 6368, 6417, 6719). Le commentaire d'inclusion (lignes 203-205) explique qu'il s'en sert pour mesurer ou vit le refus de recursion.
+- Kernel/Runtime/NKRenderer/src/NKRenderer/Materials/Graph/NkMatGraphTypes.h (ligne 42, #include) : code, bibliotheque (couche 3 des materiaux de NKRenderer, en-tete pur de bibliotheque, lignes 4 et 19-20). Il inclut mais n'emploie pas le plan : ni BuildPlan ni NkEvalPlan n'y figurent. Il ne prend de l'en-tete que la grammaire des groupes, c'est-a-dire les constantes graph::NK_NODE_GROUP_IN, graph::NK_NODE_GROUP_OUT et graph::NK_NODE_INSTANCE (lignes 1825-1828), comme l'indique son commentaire des lignes 39-41.
+- Engine/Noge/ROADMAP.md (ligne 1761) : documentation (page Markdown de feuille de route), pas du code. Elle mentionne le chemin du dossier NKGraph dans un tableau d'etat d'avancement ; ce n'est ni une inclusion ni une utilisation du plan.
+
+Classement des 8 lignes restantes trouvees a l'interieur de Kernel/Runtime/NKGraph :
+- Documentation (2 lignes) : Kernel/Runtime/NKGraph/ROADMAP.md:61 et Kernel/Runtime/NKGraph/SPECIFICATION_VISUELLE.md:2783 (fichiers .md).
+- Commentaires et non inclusions (2 lignes) : src/NKGraph/NkGraphDocument.h:3 (ligne de balise @File dans un commentaire) et src/NKGraph/NkGraphGroup.h:20 (commentaire d'en-tete), tous deux dans des fichiers de bibliotheque.
+- Code de bibliotheque (1 ligne) : src/NKGraph/NkGraphGroup.h:36 (#include reel dans une bibliotheque ; cet en-tete ne contient ni NkEvalPlan ni BuildPlan, il inclut pour les types de document et les cles de structure).
+- Code de bancs d'essai (3 lignes, dossier tests/) : tests/mesure_groupes.cpp:6 (banc de mesure, declare son en-tete « Banc de mesure n°2 », emploie le plan avec NkEvalPlan ligne 113 et BuildPlan lignes 114, 143, 160, 176) ; tests/mesure_directive_inconnue.cpp:3 et tests/mesure_malformee.cpp:3 (bancs de mesure qui incluent l'en-tete sans employer BuildPlan ni NkEvalPlan).
+
+La commande de la definition : git grep -n BuildPlan
+La definition : Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.inl:380
+Appels hors des bancs : 0
+
+Classement des 34 lignes trouvees pour BuildPlan, fichier par fichier :
+- Declaration (1 ligne, bibliotheque) : Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.h:122 (`NkPlanError BuildPlan(NkEvalPlan &out) const;`, termine par un point-virgule, sans corps).
+- Definition (1 ligne, bibliotheque) : Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.inl:380 (`inline NkPlanError NkGraphDocument::BuildPlan(NkEvalPlan &out) const {` suivie d'un corps entre accolades). La fonction n'est donc pas sans definition a ce commit : elle est definie en inline dans le fichier .inl inclus par l'en-tete.
+- Appels dans des bancs (16 appels, 0 hors banc) :
+  - Banc Applications/NKEditMeshHarness/src/main.cpp : 9 appels (lignes 2156, 2207, 2238, 2250, 2260, 2282, 2330, 2331, 2395).
+  - Banc Applications/NkMatGraphCheck/src/main.cpp : 3 appels (lignes 6368, 6417, 6719).
+  - Banc Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp : 4 appels (lignes 114, 143, 160, 176).
+- Commentaires (4 lignes, pas des appels) : Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.h:26 et src/NKGraph/NkGraphGroup.inl:103 (bibliotheque), Applications/NkMatGraphCheck/src/main.cpp:6394 et :6717 (banc).
+- Textes qu'un banc affiche dans ses printf (4 lignes) : Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp lignes 115, 144, 161, 177 (chaines de format "  BuildPlan -> %s ...").
+- Sortie enregistree d'un banc (4 lignes) : Kernel/Runtime/NKGraph/tests/mesure_groupes.sortie.txt lignes 27, 36, 41, 45 (texte de sortie, pas du code).
+- Documentation (4 lignes) : Kernel/Runtime/NKGraph/CATALOGUE_NOEUDS.md:191, Kernel/Runtime/NKGraph/ROADMAP.md:215, Kernel/Runtime/NKGraph/SPECIFICATION_VISUELLE.md:1189 et :2361 (pages .md).
+
+Mon verdict : SANS_CONSOMMATEUR parce que le nombre d'appels a BuildPlan hors des bancs est 0 : les seuls consommateurs du plan sont des bancs d'essai qui le verifient et ne s'en servent pas, tandis que la seule bibliotheque externe qui inclut NkGraphDocument.h (NkMatGraphTypes.h) n'en prend que la grammaire des groupes sans jamais appeler BuildPlan ni construire de NkEvalPlan.
